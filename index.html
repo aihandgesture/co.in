@@ -6,6 +6,7 @@
     <title>Handy AI - Ultimate AR Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@800&display=swap" rel="stylesheet">
     
+    <!-- MediaPipe Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
@@ -34,7 +35,7 @@
         #video {
             position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
             object-fit: cover; transform: scaleX(-1);
-            z-index: 1; filter: brightness(0.2) contrast(1.2); /* Dimmed for Matrix & AR */
+            z-index: 1; filter: brightness(0.2) contrast(1.2);
             display: none;
         }
 
@@ -43,7 +44,7 @@
             position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
             transform: scaleX(-1); pointer-events: none;
         }
-        #bgCanvas { z-index: 2; opacity: 0.6; } /* Matrix Rain Layer */
+        #bgCanvas { z-index: 2; opacity: 0.6; }
         #drawCanvas { z-index: 3; }
         #fxCanvas { z-index: 4; }
 
@@ -171,6 +172,7 @@
         </div>
     </div>
 
+    <!-- Sidebar for Shapes -->
     <div id="shapeSidebar">
         <h3>Gesture Library</h3>
         <div id="shapeList"></div>
@@ -200,11 +202,11 @@
         
         const colors = { play: '#7cffc4', shapes: '#ff6bca', write: '#6bb5ff' };
         
-        // Contexts
-        const bgCtx = document.getElementById('bgCanvas').getContext('2d');
-        const fxCtx = document.getElementById('fxCanvas').getContext('2d');
-        const drCtx = document.getElementById('drawCanvas').getContext('2d');
-        const pipCtx = document.getElementById('pipCanvas').getContext('2d');
+        // BUG FIX 1: Explicitly define canvas elements before calling getContext
+        const bgC = document.getElementById('bgCanvas'); const bgCtx = bgC.getContext('2d');
+        const fxC = document.getElementById('fxCanvas'); const fxCtx = fxC.getContext('2d');
+        const drC = document.getElementById('drawCanvas'); const drCtx = drC.getContext('2d');
+        const pipC = document.getElementById('pipCanvas'); const pipCtx = pipC.getContext('2d');
         const videoElement = document.getElementById('video');
         
         let particles = [], ripples = [], paths = [], currentPath = null;
@@ -230,9 +232,10 @@
         const listDiv = document.getElementById('shapeList');
         gestureList.forEach(g => { listDiv.innerHTML += `<div class="shape-item"><span>${g.name}</span> <span class="emoji">${g.emoji}</span></div>`; });
 
+        // BUG FIX 2: Safely update explicitly defined canvas elements
         function resize() {
             W = window.innerWidth; H = window.innerHeight;
-            [bgCanvas, fxCanvas, drawCanvas].forEach(c => { c.width = W; c.height = H; });
+            [bgC, fxC, drC, pipC].forEach(c => { if(c && c !== pipC) { c.width = W; c.height = H; } });
             initMatrix(); drawSavedPaths();
         }
         window.addEventListener('resize', resize);
@@ -353,9 +356,9 @@
             hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
             hands.onResults(results => { handData = results; });
 
+            // BUG FIX 3: Removed width & height restrictions so any laptop/mobile camera can initialize
             const camera = new Camera(videoElement, {
-                onFrame: async () => { await hands.send({image: videoElement}); },
-                width: 1280, height: 720
+                onFrame: async () => { await hands.send({image: videoElement}); }
             });
             camera.start();
             isRunning = true;
