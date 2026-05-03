@@ -3,145 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Handy AI - Ultimate AR Edition</title>
+    <title>Handy AI - High Performance AR</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@800&display=swap" rel="stylesheet">
     
-    <!-- MediaPipe Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
     <style>
         :root {
-            --bg: #03020a;
-            --accent: #7cffc4;
-            --accent2: #ff6bca;
-            --accent3: #6bb5ff;
-            --glass: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
+            --bg: #03020a; --accent: #00ffcc; --accent2: #ff007f; --accent3: #007fff;
+            --glass: rgba(10, 10, 20, 0.4); --glass-border: rgba(255, 255, 255, 0.15);
             --active-color: var(--accent);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-
-        body {
-            background-color: var(--bg); color: white;
-            font-family: 'DM Mono', monospace; overflow: hidden;
-            width: 100vw; height: 100vh;
-        }
-
+        body { background-color: var(--bg); color: white; font-family: 'DM Mono', monospace; overflow: hidden; width: 100vw; height: 100vh; }
         h1, h2, h3 { font-family: 'Syne', sans-serif; font-weight: 800; }
 
-        /* AR Video Background */
+        /* AR Video - Optimized */
         #video {
             position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
-            object-fit: cover; transform: scaleX(-1);
-            z-index: 1; filter: brightness(0.2) contrast(1.2);
+            object-fit: cover; transform: scaleX(-1); z-index: 1; 
+            filter: brightness(0.25) contrast(1.3) saturate(1.2);
             display: none;
         }
 
-        /* Canvases */
-        canvas {
-            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
-            transform: scaleX(-1); pointer-events: none;
-        }
-        #bgCanvas { z-index: 2; opacity: 0.6; }
+        canvas { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; transform: scaleX(-1); pointer-events: none; }
+        #bgCanvas { z-index: 2; opacity: 0.4; }
         #drawCanvas { z-index: 3; }
         #fxCanvas { z-index: 4; }
 
-        /* PIP Camera Square */
         #pipCanvas {
-            position: fixed; bottom: 20px; right: 20px;
-            width: 200px; height: 150px;
-            border: 2px solid var(--active-color); border-radius: 12px;
-            z-index: 50; transform: scaleX(-1);
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
-            display: none; background: #000;
+            position: fixed; bottom: 20px; right: 20px; width: 180px; height: 135px;
+            border: 2px solid var(--active-color); border-radius: 12px; z-index: 50; transform: scaleX(-1);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8); display: none; background: #000;
         }
 
-        /* Top Stripe */
-        .top-stripe {
-            position: fixed; top: 0; left: 0; width: 100%; height: 2px;
-            background: var(--active-color); z-index: 100;
-            transition: background 0.4s ease; box-shadow: 0 0 10px var(--active-color);
-        }
+        .top-stripe { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--active-color); z-index: 100; box-shadow: 0 0 15px var(--active-color); transition: background 0.3s; }
 
-        /* Splash Screen */
         #splash {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg); z-index: 100;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.5s ease;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s ease;
         }
-        .logo { font-size: 5rem; background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent2)); -webkit-background-clip: text; color: transparent; margin-bottom: 0.5rem; }
+        .logo { font-size: 5rem; background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent2)); -webkit-background-clip: text; color: transparent; margin-bottom: 0.5rem; text-shadow: 0 0 20px rgba(0,255,204,0.3);}
         .subtitle { font-size: 0.9rem; letter-spacing: 4px; text-transform: uppercase; color: #aaa; margin-bottom: 3rem; }
         button.cta {
-            background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 30px;
+            background: rgba(0, 255, 204, 0.1); color: var(--accent); border: 2px solid var(--accent); border-radius: 30px;
             padding: 1rem 3rem; font-size: 1.2rem; font-family: 'Syne'; cursor: pointer;
-            box-shadow: 0 0 20px rgba(124, 255, 196, 0.2); transition: all 0.3s ease; text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2); transition: all 0.3s; text-transform: uppercase; backdrop-filter: blur(5px);
         }
-        button.cta:hover { background: var(--accent); color: var(--bg); box-shadow: 0 0 40px rgba(124, 255, 196, 0.6); }
+        button.cta:hover { background: var(--accent); color: #000; box-shadow: 0 0 40px rgba(0, 255, 204, 0.6); transform: scale(1.05); }
 
-        /* Top Bar */
         #topBar {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            display: flex; justify-content: space-between; align-items: center;
-            width: 90%; max-width: 1200px; z-index: 10;
+            display: flex; justify-content: space-between; align-items: center; width: 90%; max-width: 1200px; z-index: 10;
         }
-        .brand { font-family: 'Syne'; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .brand { font-family: 'Syne'; font-size: 1.5rem; }
         .brand span.text { background: linear-gradient(90deg, var(--accent), var(--accent3)); -webkit-background-clip: text; color: transparent; }
         
-        .mode-switcher {
-            display: flex; background: var(--glass); backdrop-filter: blur(10px);
-            border-radius: 30px; padding: 5px; border: 1px solid var(--glass-border);
-        }
+        .mode-switcher { display: flex; background: var(--glass); backdrop-filter: blur(15px); border-radius: 30px; padding: 6px; border: 1px solid var(--glass-border); }
         .mode-btn {
-            background: transparent; border: none; color: #fff; padding: 8px 20px;
-            border-radius: 25px; cursor: pointer; font-family: 'DM Mono'; font-size: 0.9rem;
-            display: flex; align-items: center; gap: 8px; transition: all 0.3s; opacity: 0.5;
+            background: transparent; border: none; color: #fff; padding: 8px 22px; border-radius: 25px; cursor: pointer; font-family: 'DM Mono'; font-size: 0.95rem;
+            display: flex; align-items: center; gap: 8px; transition: all 0.3s; opacity: 0.6;
         }
-        .mode-btn.active { opacity: 1; background: rgba(255,255,255,0.1); box-shadow: 0 0 15px var(--active-color); color: var(--active-color); }
+        .mode-btn.active { opacity: 1; background: rgba(255,255,255,0.15); box-shadow: 0 0 20px var(--active-color); color: var(--active-color); font-weight: bold;}
 
-        /* Sidebar for Shapes */
         #shapeSidebar {
-            position: fixed; top: 90px; right: 20px; width: 240px;
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
-            border: 1px solid var(--accent2); border-radius: 15px; padding: 15px;
-            z-index: 40; display: none; max-height: 65vh; overflow-y: auto;
-            box-shadow: 0 0 20px rgba(255, 107, 202, 0.2);
+            position: fixed; top: 90px; right: 20px; width: 220px;
+            background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--accent2); border-radius: 15px; padding: 15px;
+            z-index: 40; display: none; box-shadow: 0 0 20px rgba(255, 0, 127, 0.2);
         }
-        #shapeSidebar h3 { color: var(--accent2); margin-bottom: 10px; font-size: 1.1rem; text-align: center;}
-        .shape-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;}
-        .shape-item span.emoji { font-size: 1.2rem; }
+        #shapeSidebar h3 { color: var(--accent2); margin-bottom: 12px; font-size: 1.1rem; text-align: center;}
+        .shape-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;}
+        .shape-item span.emoji { font-size: 1.3rem; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));}
 
-        /* HUD & Overlays */
         #hudBottom {
             position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-            background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--glass-border);
-            padding: 10px 25px; border-radius: 30px; z-index: 10; display: flex; align-items: center; gap: 10px;
+            background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border);
+            padding: 12px 30px; border-radius: 30px; z-index: 10; display: flex; align-items: center; gap: 12px; font-size: 1rem;
         }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background: #444; }
-        .dot.active { background: var(--active-color); box-shadow: 0 0 8px var(--active-color); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #444; }
+        .dot.active { background: var(--active-color); box-shadow: 0 0 10px var(--active-color); }
 
         #toast {
             position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0.85);
-            font-family: 'Syne'; font-size: 4rem; font-weight: 800;
-            color: var(--active-color); text-shadow: 0 0 40px var(--active-color);
-            opacity: 0; pointer-events: none; z-index: 15;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Syne'; font-size: 5rem; font-weight: 800; color: var(--active-color); text-shadow: 0 0 50px var(--active-color);
+            opacity: 0; pointer-events: none; z-index: 15; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-        #shakeRingContainer {
-            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) rotate(-90deg);
-            width: 80px; height: 80px; display: none; z-index: 10;
-        }
-        #shakeRing { fill: none; stroke: var(--accent3); stroke-width: 6; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 0.1s; stroke-linecap: round;}
+        #shakeRingContainer { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) rotate(-90deg); width: 80px; height: 80px; display: none; z-index: 10; }
+        #shakeRing { fill: none; stroke: var(--accent3); stroke-width: 6; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 0.15s ease-out; stroke-linecap: round;}
 
-        .copyright { position: fixed; bottom: 10px; left: 15px; font-size: 0.7rem; color: rgba(255,255,255,0.5); z-index: 100;}
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 5px; }
+        .copyright { position: fixed; bottom: 10px; left: 15px; font-size: 0.75rem; color: rgba(255,255,255,0.5); z-index: 100;}
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 4px; }
     </style>
 </head>
 <body>
@@ -149,9 +104,9 @@
     
     <div id="splash">
         <h1 class="logo">Handy AI</h1>
-        <div class="subtitle">Ultimate AR Experience</div>
-        <button class="cta" onclick="startExperience()">Enter System</button>
-        <div style="margin-top: 20px; font-size: 0.8rem; color: #888;">AR Camera &middot; Matrix Rain &middot; Audio Synth &middot; 12+ Shapes</div>
+        <div class="subtitle">High Performance Edition</div>
+        <button class="cta" onclick="startExperience()">Initialize Camera</button>
+        <div id="loadingStatus" style="margin-top: 20px; font-size: 0.85rem; color: #888;">Optimized for Speed & Smooth Drawing</div>
     </div>
 
     <video id="video" autoplay playsinline></video>
@@ -167,26 +122,25 @@
             <button class="mode-btn" onclick="setMode('shapes')" data-mode="shapes">♥ <span>Shapes</span></button>
             <button class="mode-btn" onclick="setMode('write')" data-mode="write">✏ <span>Write</span></button>
         </div>
-        <div style="background: var(--glass); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem;">
-            FPS: <span id="fpsOut" style="color:var(--accent);">0</span>
+        <div style="background: var(--glass); padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--glass-border);">
+            FPS: <span id="fpsOut" style="color:var(--accent); font-weight: bold;">0</span>
         </div>
     </div>
 
-    <!-- Sidebar for Shapes -->
     <div id="shapeSidebar">
-        <h3>Gesture Library</h3>
+        <h3>Gestures</h3>
         <div id="shapeList"></div>
     </div>
 
     <div id="hudBottom" style="display:none;">
-        <div class="dot active" id="statusDot"></div> <span id="actionLabel">Awaiting Hands...</span>
+        <div class="dot active" id="statusDot"></div> <span id="actionLabel">Connecting...</span>
     </div>
 
     <div id="toast"></div>
 
     <div id="shakeRingContainer">
         <svg width="80" height="80" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="32" fill="rgba(0,0,0,0.5)" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+            <circle cx="40" cy="40" r="32" fill="rgba(0,0,0,0.6)" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
             <circle id="shakeRing" cx="40" cy="40" r="32"/>
         </svg>
     </div>
@@ -194,17 +148,12 @@
     <div class="copyright">Created by Ankit</div>
 
     <script>
-        // --- Core State ---
-        let mode = 'play'; 
-        let isRunning = false;
-        let handData = [];
+        let mode = 'play', isRunning = false, handData = [];
         let W = window.innerWidth, H = window.innerHeight;
+        const colors = { play: '#00ffcc', shapes: '#ff007f', write: '#007fff' };
         
-        const colors = { play: '#7cffc4', shapes: '#ff6bca', write: '#6bb5ff' };
-        
-        // BUG FIX 1: Explicitly define canvas elements before calling getContext
         const bgC = document.getElementById('bgCanvas'); const bgCtx = bgC.getContext('2d');
-        const fxC = document.getElementById('fxCanvas'); const fxCtx = fxC.getContext('2d');
+        const fxC = document.getElementById('fxCanvas'); const fxCtx = fxC.getContext('2d', { willReadFrequently: true });
         const drC = document.getElementById('drawCanvas'); const drCtx = drC.getContext('2d');
         const pipC = document.getElementById('pipCanvas'); const pipCtx = pipC.getContext('2d');
         const videoElement = document.getElementById('video');
@@ -213,80 +162,48 @@
         let lastTime = performance.now(), frames = 0, fps = 0;
         let smoothX = 0, smoothY = 0, lostFrames = 0, palmHoldTime = 0;
         
-        // Audio & Matrix State
         let audioCtx, oscZap, oscPop, oscHum, humGain;
         let matrixDrops = [];
-        let handVelocity = 0, lastWristPos = {x:0, y:0};
 
-        // Shape definitions
         const gestureList = [
-            { name: 'Heart', emoji: '🫶' }, { name: 'Peace', emoji: '✌️' },
-            { name: 'Star Burst', emoji: '✊✊' }, { name: 'Circle (OK)', emoji: '👌' },
-            { name: 'Thumbs Up', emoji: '👍' }, { name: 'Rock On', emoji: '🤘' },
-            { name: 'Point Up', emoji: '☝️' }, { name: 'Call Me', emoji: '🤙' },
-            { name: 'Gun', emoji: '👉' }, { name: 'Fist', emoji: '✊' },
-            { name: 'Cross', emoji: '🤞' }, { name: 'Stop', emoji: '✋' }
+            { name: 'Heart', emoji: '🫶' }, { name: 'Peace', emoji: '✌️' }, { name: 'Star Burst', emoji: '✊✊' }, 
+            { name: 'Circle (OK)', emoji: '👌' }, { name: 'Thumbs Up', emoji: '👍' }, { name: 'Rock On', emoji: '🤘' },
+            { name: 'Point Up', emoji: '☝️' }, { name: 'Call Me', emoji: '🤙' }, { name: 'Gun', emoji: '👉' }, 
+            { name: 'Fist', emoji: '✊' }, { name: 'Cross', emoji: '🤞' }, { name: 'Stop', emoji: '✋' }
         ];
 
-        // Populate Sidebar
         const listDiv = document.getElementById('shapeList');
         gestureList.forEach(g => { listDiv.innerHTML += `<div class="shape-item"><span>${g.name}</span> <span class="emoji">${g.emoji}</span></div>`; });
 
-        // BUG FIX 2: Safely update explicitly defined canvas elements
         function resize() {
             W = window.innerWidth; H = window.innerHeight;
-            [bgC, fxC, drC, pipC].forEach(c => { if(c && c !== pipC) { c.width = W; c.height = H; } });
+            [bgC, fxC, drC].forEach(c => { c.width = W; c.height = H; });
             initMatrix(); drawSavedPaths();
         }
-        window.addEventListener('resize', resize);
-        resize();
+        window.addEventListener('resize', resize); resize();
 
-        // --- Audio System ---
         function initAudio() {
             if (audioCtx) return;
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
-            
-            oscHum = audioCtx.createOscillator();
-            humGain = audioCtx.createGain();
-            oscHum.type = 'sine'; oscHum.frequency.value = 120;
-            humGain.gain.value = 0;
-            oscHum.connect(humGain); humGain.connect(audioCtx.destination);
-            oscHum.start();
+            oscHum = audioCtx.createOscillator(); humGain = audioCtx.createGain();
+            oscHum.type = 'sine'; oscHum.frequency.value = 120; humGain.gain.value = 0;
+            oscHum.connect(humGain); humGain.connect(audioCtx.destination); oscHum.start();
         }
 
-        function playZap() {
+        function playSound(type) {
             if(!audioCtx) return;
             const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(700, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.12);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+            if(type === 'zap') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(700, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.1); }
+            else { osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.08); }
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (type==='zap'?0.1:0.08));
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
         }
 
-        function playPop() {
-            if(!audioCtx) return;
-            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.08);
-            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-        }
-
-        // --- Mode Switcher ---
         function setMode(newMode) {
             mode = newMode;
             document.documentElement.style.setProperty('--active-color', colors[mode]);
-            document.querySelectorAll('.mode-btn').forEach(b => {
-                b.classList.remove('active');
-                if(b.dataset.mode === mode) b.classList.add('active');
-            });
+            document.querySelectorAll('.mode-btn').forEach(b => { b.classList.remove('active'); if(b.dataset.mode === mode) b.classList.add('active'); });
             document.getElementById('shapeSidebar').style.display = (mode === 'shapes') ? 'block' : 'none';
             document.getElementById('pipCanvas').style.display = 'block';
             document.getElementById('shakeRingContainer').style.display = (mode === 'write') ? 'block' : 'none';
@@ -297,106 +214,90 @@
         function showToast(text, color = colors[mode]) {
             const t = document.getElementById('toast');
             t.innerText = text; t.style.color = color; t.style.textShadow = `0 0 40px ${color}`;
-            t.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+            t.classList.add('show'); clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 1200);
         }
 
         function setActionLabel(text) { document.getElementById('actionLabel').innerText = text; }
-
-        // --- Utility ---
         const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
         const mapLandmarks = (lm) => lm.map(p => ({ x: p.x * W, y: p.y * H, z: p.z }));
         const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
 
-        // --- FX Systems ---
-        function spawnParticles(x, y, count, colorHsl, spread = 10) {
-            for(let i=0; i<count; i++) {
-                particles.push({
-                    x, y, vx: (Math.random() - 0.5) * spread, vy: (Math.random() - 0.5) * spread - 2,
-                    life: 40, maxLife: 40, color: colorHsl
-                });
-            }
+        function spawnParticles(x, y, count, color, spread=10) {
+            for(let i=0; i<count; i++) particles.push({ x, y, vx: (Math.random()-0.5)*spread, vy: (Math.random()-0.5)*spread-2, life: 30, maxLife: 30, color });
         }
-        function spawnRipple(x, y, color) { ripples.push({ x, y, r: 5, maxR: 80, life: 1, color }); }
 
-        // --- Background: Matrix ---
-        function initMatrix() {
-            const cols = Math.floor(W / 15);
-            matrixDrops = Array(cols).fill(0).map(() => Math.random() * -100);
-        }
+        function initMatrix() { matrixDrops = Array(Math.floor(W / 20)).fill(0).map(() => Math.random() * -100); }
         function drawMatrix() {
-            bgCtx.clearRect(0, 0, W, H);
-            bgCtx.font = '15px DM Mono'; bgCtx.textAlign = 'center';
-            const hue = (Date.now() / 50) % 360;
-            bgCtx.fillStyle = `hsl(${hue}, 80%, 50%)`;
-            
+            bgCtx.clearRect(0, 0, W, H); bgCtx.font = '16px DM Mono'; bgCtx.textAlign = 'center';
+            bgCtx.fillStyle = `hsl(${(Date.now() / 60) % 360}, 80%, 40%)`; // Faster hue shift, darker rain
             for(let i=0; i<matrixDrops.length; i++) {
-                const char = String.fromCharCode(0x30A0 + Math.random() * 95);
-                const x = i * 15, y = matrixDrops[i] * 15;
-                bgCtx.fillText(char, x, y);
-                if (y > H && Math.random() > 0.95) matrixDrops[i] = 0;
-                matrixDrops[i] += 1 + (handVelocity * 2);
+                bgCtx.fillText(String.fromCharCode(0x30A0 + Math.random() * 95), i * 20, matrixDrops[i] * 20);
+                if (matrixDrops[i] * 20 > H && Math.random() > 0.95) matrixDrops[i] = 0;
+                matrixDrops[i] += 1.5;
             }
         }
 
-        // --- MediaPipe Init ---
+        // --- SUPER FAST CAMERA & AI INIT ---
         async function startExperience() {
-            initAudio();
-            document.getElementById('splash').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('splash').style.display = 'none';
-                document.getElementById('topBar').style.display = 'flex';
-                document.getElementById('hudBottom').style.display = 'flex';
-                videoElement.style.display = 'block';
-                setMode('play');
-            }, 500);
+            document.getElementById('loadingStatus').innerText = "Requesting Camera Access...";
+            try {
+                // Low-res video request for high processing speed
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: {ideal: 640}, height: {ideal: 480}, facingMode: "user" }, audio: false });
+                videoElement.srcObject = stream;
 
-            const hands = new Hands({locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
-            hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
-            hands.onResults(results => { handData = results; });
+                initAudio();
+                document.getElementById('splash').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splash').style.display = 'none';
+                    document.getElementById('topBar').style.display = 'flex';
+                    document.getElementById('hudBottom').style.display = 'flex';
+                    videoElement.style.display = 'block'; setMode('play');
+                }, 400);
 
-            // BUG FIX 3: Removed width & height restrictions so any laptop/mobile camera can initialize
-            const camera = new Camera(videoElement, {
-                onFrame: async () => { await hands.send({image: videoElement}); }
-            });
-            camera.start();
-            isRunning = true;
-            requestAnimationFrame(renderLoop);
+                const hands = new Hands({locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+                // LITE MODEL (complexity: 0) FOR MAXIMUM FPS
+                hands.setOptions({ maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
+                hands.onResults(results => { handData = results; });
+
+                // Custom fast video processing loop instead of heavy Camera utility
+                let lastVideoTime = -1;
+                async function processVideo() {
+                    if (videoElement.currentTime !== lastVideoTime) {
+                        lastVideoTime = videoElement.currentTime;
+                        await hands.send({image: videoElement});
+                    }
+                    requestAnimationFrame(processVideo);
+                }
+                
+                videoElement.onloadeddata = () => {
+                    processVideo();
+                    isRunning = true;
+                    requestAnimationFrame(renderLoop);
+                }
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loadingStatus').innerHTML = `<span style="color:#ff007f;">Error: ${error.message}<br>Please check browser permissions.</span>`;
+            }
         }
 
-        // --- Main Loop ---
         function renderLoop() {
             if(!isRunning) return;
             const now = performance.now(); frames++;
-            if(now - lastTime >= 1000) {
-                fps = frames; frames = 0; lastTime = now;
-                document.getElementById('fpsOut').innerText = fps;
-            }
+            if(now - lastTime >= 1000) { fps = frames; frames = 0; lastTime = now; document.getElementById('fpsOut').innerText = fps; }
 
-            if(videoElement.readyState === videoElement.HAVE_ENOUGH_DATA) pipCtx.drawImage(videoElement, 0, 0, 320, 240);
-            
-            let hands = handData.multiHandLandmarks || [];
-            
-            // Hand Velocity (For Matrix Rain Speed)
-            if(hands.length > 0) {
-                const wPos = {x: hands[0][0].x, y: hands[0][0].y};
-                const v = dist(wPos, lastWristPos);
-                handVelocity = lerp(handVelocity, Math.min(v * 20, 1), 0.1);
-                lastWristPos = wPos;
-            } else { handVelocity = lerp(handVelocity, 0, 0.05); }
-
+            if(videoElement.readyState >= 2) pipCtx.drawImage(videoElement, 0, 0, 320, 240);
             drawMatrix();
             fxCtx.clearRect(0, 0, W, H);
-            fxCtx.globalCompositeOperation = 'screen';
-
+            
+            let hands = handData.multiHandLandmarks || [];
             if(hands.length === 0) {
                 setActionLabel("Awaiting Hands..."); lostFrames++;
                 if(humGain) humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-            } else { setActionLabel(mode.toUpperCase() + " ACTIVE"); }
+            } else { setActionLabel(mode.toUpperCase() + " SYSTEM ACTIVE"); }
 
             const mappedHands = hands.map(h => mapLandmarks(h));
-
             if(mode === 'play') renderPlayMode(mappedHands, hands);
             if(mode === 'shapes') renderShapesMode(mappedHands, hands);
             if(mode === 'write') renderWriteMode(mappedHands, hands);
@@ -405,119 +306,106 @@
             requestAnimationFrame(renderLoop);
         }
 
-        // --- 1. Play Mode (Physics, Audio, Lightning) ---
+        // --- HOLOGRAPHIC PLAY MODE ---
         let lastPinch = [false, false];
         function renderPlayMode(mHands, rawHands) {
             const time = Date.now();
             mHands.forEach((h, i) => {
-                const col = `hsl(${(time/10 + i*180) % 360}, 100%, 70%)`;
+                const col = `hsl(${(time/10 + i*180) % 360}, 100%, 60%)`;
                 
-                fxCtx.strokeStyle = col; fxCtx.lineWidth = 3;
-                fxCtx.shadowBlur = 15; fxCtx.shadowColor = col;
+                // Sci-Fi thick lines without shadowBlur (faster render)
+                fxCtx.strokeStyle = col; fxCtx.lineWidth = 4; fxCtx.lineCap = 'round'; fxCtx.lineJoin = 'round';
                 
                 const connections = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
                 fxCtx.beginPath();
                 connections.forEach(([a,b]) => { fxCtx.moveTo(h[a].x, h[a].y); fxCtx.lineTo(h[b].x, h[b].y); });
                 fxCtx.stroke();
                 
+                // Sci-Fi joint rings
                 [4,8,12,16,20].forEach(tip => {
-                    fxCtx.beginPath(); fxCtx.arc(h[tip].x, h[tip].y, 6, 0, Math.PI*2);
+                    fxCtx.beginPath(); fxCtx.arc(h[tip].x, h[tip].y, 8, 0, Math.PI*2);
                     fxCtx.fillStyle = '#fff'; fxCtx.fill();
+                    fxCtx.beginPath(); fxCtx.arc(h[tip].x, h[tip].y, 14, 0, Math.PI*2);
+                    fxCtx.strokeStyle = col; fxCtx.lineWidth = 2; fxCtx.stroke();
                 });
 
-                // Pinch detection for Zap
                 const pDist = dist(rawHands[i][4], rawHands[i][8]);
                 if(pDist < 0.055 && !lastPinch[i]) {
-                    spawnRipple(h[8].x, h[8].y, col);
-                    spawnParticles(h[8].x, h[8].y, 15, col);
-                    playZap(); showToast("⚡ Pinch", col); lastPinch[i] = true;
+                    spawnParticles(h[8].x, h[8].y, 20, col, 15);
+                    playSound('zap'); showToast("⚡ SPARK", col); lastPinch[i] = true;
                 } else if(pDist > 0.07) { lastPinch[i] = false; }
             });
 
-            // Two hands physics (Lightning & Mandala & Hum)
             if(mHands.length === 2) {
                 const h1 = mHands[0], h2 = mHands[1];
                 let allTips = []; let centroid = {x:0, y:0};
-                
                 [4,8,12,16,20].forEach(tip => {
                     allTips.push(h1[tip], h2[tip]);
                     centroid.x += h1[tip].x + h2[tip].x; centroid.y += h1[tip].y + h2[tip].y;
                     
                     const grad = fxCtx.createLinearGradient(h1[tip].x, h1[tip].y, h2[tip].x, h2[tip].y);
-                    grad.addColorStop(0, `hsl(${(time/10)%360}, 100%, 70%)`);
-                    grad.addColorStop(1, `hsl(${(time/10 + 180)%360}, 100%, 70%)`);
+                    grad.addColorStop(0, `hsl(${(time/10)%360}, 100%, 60%)`); grad.addColorStop(1, `hsl(${(time/10 + 180)%360}, 100%, 60%)`);
                     
                     fxCtx.beginPath(); fxCtx.moveTo(h1[tip].x, h1[tip].y); fxCtx.lineTo(h2[tip].x, h2[tip].y);
-                    fxCtx.strokeStyle = grad; fxCtx.lineWidth = 1; fxCtx.stroke();
+                    fxCtx.strokeStyle = grad; fxCtx.lineWidth = 1.5; fxCtx.stroke();
                     
-                    if(dist(h1[tip], h2[tip]) < 140) {
+                    if(dist(h1[tip], h2[tip]) < 150) {
                         fxCtx.beginPath(); fxCtx.moveTo(h1[tip].x, h1[tip].y);
-                        for(let i=1; i<5; i++) {
-                            fxCtx.lineTo(lerp(h1[tip].x, h2[tip].x, i/5) + (Math.random()-0.5)*20, lerp(h1[tip].y, h2[tip].y, i/5) + (Math.random()-0.5)*20);
-                        }
-                        fxCtx.lineTo(h2[tip].x, h2[tip].y);
-                        fxCtx.strokeStyle = grad; fxCtx.lineWidth = 2; fxCtx.stroke();
+                        for(let i=1; i<4; i++) fxCtx.lineTo(lerp(h1[tip].x, h2[tip].x, i/4) + (Math.random()-0.5)*30, lerp(h1[tip].y, h2[tip].y, i/4) + (Math.random()-0.5)*30);
+                        fxCtx.lineTo(h2[tip].x, h2[tip].y); fxCtx.lineWidth = 3; fxCtx.stroke();
                     }
                 });
 
                 centroid.x /= 10; centroid.y /= 10;
-                fxCtx.save(); fxCtx.translate(centroid.x, centroid.y); fxCtx.rotate(time/1000);
+                fxCtx.save(); fxCtx.translate(centroid.x, centroid.y); fxCtx.rotate(time/500);
                 fxCtx.beginPath();
-                allTips.forEach((t, i) => {
-                    const nx = t.x - centroid.x, ny = t.y - centroid.y;
-                    if(i===0) fxCtx.moveTo(nx, ny); else fxCtx.lineTo(nx, ny);
-                });
-                fxCtx.closePath(); fxCtx.strokeStyle = 'rgba(255,255,255,0.3)'; fxCtx.stroke(); fxCtx.restore();
+                allTips.forEach((t, i) => { if(i===0) fxCtx.moveTo(t.x-centroid.x, t.y-centroid.y); else fxCtx.lineTo(t.x-centroid.x, t.y-centroid.y); });
+                fxCtx.closePath(); fxCtx.strokeStyle = 'rgba(255,255,255,0.4)'; fxCtx.stroke(); fxCtx.restore();
 
-                const normDist = Math.max(0, Math.min(1, 1 - dist(h1[0], h2[0])/600));
-                oscHum.frequency.setTargetAtTime(80 + normDist*280, audioCtx.currentTime, 0.1);
-                humGain.gain.setTargetAtTime(normDist * 0.15, audioCtx.currentTime, 0.1);
+                const normDist = Math.max(0, Math.min(1, 1 - dist(h1[0], h2[0])/500));
+                oscHum.frequency.setTargetAtTime(80 + normDist*300, audioCtx.currentTime, 0.1);
+                humGain.gain.setTargetAtTime(normDist * 0.2, audioCtx.currentTime, 0.1);
             } else { humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1); }
         }
 
-        // --- 2. Write Mode (Smooth Draw + Palm Clear) ---
+        // --- ULTRA SMOOTH WRITE MODE ---
         function renderWriteMode(mHands, rawHands) {
             drawSavedPaths();
             if(mHands.length > 0) {
                 const h = mHands[0], rH = rawHands[0], rawTip = h[8];
+                // Faster Lerp (0.6) for tighter drawing response
                 if(smoothX === 0) { smoothX = rawTip.x; smoothY = rawTip.y; }
-                smoothX = lerp(smoothX, rawTip.x, 0.4); smoothY = lerp(smoothY, rawTip.y, 0.4);
+                smoothX = lerp(smoothX, rawTip.x, 0.6); smoothY = lerp(smoothY, rawTip.y, 0.6);
 
                 const isPointing = dist(rH[8], rH[0]) > 0.17 && dist(rH[4], rH[8]) > 0.08;
                 const isPinching = dist(rH[4], rH[8]) < 0.06;
-                const isPalm = dist(rH[8], rH[0]) > 0.16 && dist(rH[12], rH[0]) > 0.16 && 
-                               dist(rH[16], rH[0]) > 0.16 && dist(rH[20], rH[0]) > 0.16 && dist(rH[4], rH[17]) > 0.1;
+                const isPalm = dist(rH[8], rH[0]) > 0.16 && dist(rH[12], rH[0]) > 0.16 && dist(rH[16], rH[0]) > 0.16 && dist(rH[20], rH[0]) > 0.16 && dist(rH[4], rH[17]) > 0.1;
 
                 const ring = document.getElementById('shakeRing');
                 if(isPalm) {
-                    setActionLabel("Hold Palm to Clear...");
-                    palmHoldTime += 2;
+                    setActionLabel("HOLD PALM TO CLEAR"); palmHoldTime += 3;
                     const progress = Math.min(palmHoldTime / 100, 1);
                     ring.style.strokeDashoffset = 200 - (200 * progress);
-                    ring.style.stroke = progress > 0.7 ? '#ff4500' : colors.write;
-                    
-                    if(progress >= 1) {
-                        paths = []; currentPath = null; drCtx.clearRect(0,0,W,H);
-                        playPop(); showToast("🌊 CLEARED", '#fff'); palmHoldTime = -50;
-                    }
+                    ring.style.stroke = progress > 0.7 ? '#ff007f' : colors.write;
+                    if(progress >= 1) { paths = []; currentPath = null; drCtx.clearRect(0,0,W,H); playSound('pop'); showToast("🌊 CLEARED", '#fff'); palmHoldTime = -40; }
                 } else {
                     palmHoldTime = Math.max(0, palmHoldTime - 5);
                     ring.style.strokeDashoffset = 200 - (200 * (palmHoldTime/100));
                 }
 
                 if(isPointing && !isPalm) {
-                    lostFrames = 0; setActionLabel("Drawing...");
-                    fxCtx.beginPath(); fxCtx.arc(smoothX, smoothY, 10, 0, Math.PI*2);
-                    fxCtx.fillStyle = colors.write; fxCtx.shadowBlur = 20; fxCtx.shadowColor = colors.write; fxCtx.fill();
+                    lostFrames = 0; setActionLabel("DRAWING...");
                     
-                    if(!currentPath) currentPath = { points: [], color: `hsl(${(Date.now()/20)%360}, 100%, 70%)` };
+                    fxCtx.beginPath(); fxCtx.arc(smoothX, smoothY, 12, 0, Math.PI*2);
+                    fxCtx.fillStyle = colors.write; fxCtx.fill();
+                    
+                    if(!currentPath) currentPath = { points: [], color: `hsl(${(Date.now()/15)%360}, 100%, 65%)` };
                     currentPath.points.push({x: smoothX, y: smoothY});
                     
                     if(currentPath.points.length > 1) {
                         drCtx.clearRect(0,0,W,H); drawSavedPaths();
                         drCtx.beginPath(); drCtx.strokeStyle = currentPath.color; 
-                        drCtx.lineWidth = 6; drCtx.lineCap = 'round'; drCtx.lineJoin = 'round';
-                        drCtx.shadowBlur = 15; drCtx.shadowColor = currentPath.color;
+                        drCtx.lineWidth = 7; drCtx.lineCap = 'round'; drCtx.lineJoin = 'round';
                         drCtx.moveTo(currentPath.points[0].x, currentPath.points[0].y);
                         for(let i=1; i<currentPath.points.length-1; i++) {
                             drCtx.quadraticCurveTo(currentPath.points[i].x, currentPath.points[i].y, (currentPath.points[i].x+currentPath.points[i+1].x)/2, (currentPath.points[i].y+currentPath.points[i+1].y)/2);
@@ -525,38 +413,32 @@
                         drCtx.stroke();
                     }
                 } else if(isPinching) {
-                    setActionLabel("Paused");
-                    if(currentPath && currentPath.points.length > 2) { paths.push(currentPath); currentPath = null; }
+                    setActionLabel("PAUSED (PINCH)");
+                    if(currentPath && currentPath.points.length > 1) { paths.push(currentPath); currentPath = null; }
                 } else { handleLostTracking(); }
             } else { handleLostTracking(); }
         }
 
         function handleLostTracking() {
-            if(lostFrames > 10 && currentPath && currentPath.points.length > 2) { paths.push(currentPath); currentPath = null; }
+            if(lostFrames > 5 && currentPath && currentPath.points.length > 1) { paths.push(currentPath); currentPath = null; }
         }
 
         function drawSavedPaths() {
             drCtx.clearRect(0,0,W,H);
             paths.forEach(path => {
-                drCtx.beginPath(); drCtx.strokeStyle = path.color; 
-                drCtx.lineWidth = 6; drCtx.lineCap = 'round'; drCtx.lineJoin = 'round';
-                drCtx.shadowBlur = 15; drCtx.shadowColor = path.color;
+                drCtx.beginPath(); drCtx.strokeStyle = path.color; drCtx.lineWidth = 7; drCtx.lineCap = 'round'; drCtx.lineJoin = 'round';
                 drCtx.moveTo(path.points[0].x, path.points[0].y);
-                for(let i=1; i<path.points.length-1; i++) {
-                    drCtx.quadraticCurveTo(path.points[i].x, path.points[i].y, (path.points[i].x+path.points[i+1].x)/2, (path.points[i].y+path.points[i+1].y)/2);
-                }
+                for(let i=1; i<path.points.length-1; i++) drCtx.quadraticCurveTo(path.points[i].x, path.points[i].y, (path.points[i].x+path.points[i+1].x)/2, (path.points[i].y+path.points[i+1].y)/2);
                 drCtx.stroke();
             });
         }
 
-        // --- 3. Shapes Mode (12+ Gestures + Audio) ---
+        // --- SHAPES MODE ---
         let shapeCooldown = 0;
         function renderShapesMode(mHands, rawHands) {
             if(shapeCooldown > 0) shapeCooldown--;
             mHands.forEach(h => {
-                [8, 12].forEach(t => {
-                    fxCtx.beginPath(); fxCtx.arc(h[t].x, h[t].y, 5, 0, Math.PI*2); fxCtx.fillStyle = '#fff'; fxCtx.fill();
-                });
+                [8, 12].forEach(t => { fxCtx.beginPath(); fxCtx.arc(h[t].x, h[t].y, 6, 0, Math.PI*2); fxCtx.fillStyle = '#fff'; fxCtx.fill(); });
             });
 
             if(shapeCooldown > 0 || mHands.length === 0) return;
@@ -577,43 +459,31 @@
                 else if(dist(h[4], h[8]) < 0.05 && midUp && ringUp && pinkyUp) detected = '👌';
                 else if(indexUp && midUp && !ringUp && !pinkyUp && dist(h[8], h[12]) < 0.03) detected = '🤞';
 
-                if(detected) { drawTextGraphic(detected, mh[9].x, mh[9].y - 80); showToast(detected); playPop(); shapeCooldown = 40; }
+                if(detected) { drawTextGraphic(detected, mh[9].x, mh[9].y - 100); showToast(detected); playSound('pop'); shapeCooldown = 30; }
             } else if (mHands.length === 2) {
                 const rH1 = rawHands[0], rH2 = rawHands[1];
-                const cx = (mHands[0][0].x + mHands[1][0].x)/2, cy = (mHands[0][0].y + mHands[1][0].y)/2 - 50;
+                const cx = (mHands[0][0].x + mHands[1][0].x)/2, cy = (mHands[0][0].y + mHands[1][0].y)/2 - 80;
                 const spread1 = [8,12,16,20].reduce((sum, t) => sum + dist(rH1[t], rH1[0]), 0)/4;
                 const spread2 = [8,12,16,20].reduce((sum, t) => sum + dist(rH2[t], rH2[0]), 0)/4;
                 const dHeart = dist(rH1[0], rH2[0]);
 
-                if(dHeart < 0.35 && spread1 > 0.09 && spread2 > 0.09) { drawTextGraphic('🫶', cx, cy); showToast('🫶 Heart'); playPop(); shapeCooldown = 50; }
-                else if(spread1 < 0.08 && spread2 < 0.08 && dHeart < 0.3) { drawTextGraphic('💥', cx, cy); spawnParticles(cx, cy, 30, 'gold', 15); showToast('💥 StarBurst'); playZap(); shapeCooldown = 50; }
+                if(dHeart < 0.35 && spread1 > 0.09 && spread2 > 0.09) { drawTextGraphic('🫶', cx, cy); showToast('🫶 Heart'); playSound('pop'); shapeCooldown = 40; }
+                else if(spread1 < 0.08 && spread2 < 0.08 && dHeart < 0.3) { drawTextGraphic('💥', cx, cy); spawnParticles(cx, cy, 40, '#ffd700', 20); showToast('💥 StarBurst'); playSound('zap'); shapeCooldown = 40; }
             }
         }
 
         function drawTextGraphic(text, x, y) {
-            fxCtx.save(); fxCtx.font = '100px Arial'; fxCtx.textAlign = 'center'; fxCtx.textBaseline = 'middle';
-            fxCtx.shadowBlur = 40; fxCtx.shadowColor = colors.shapes; fxCtx.fillText(text, x, y); fxCtx.restore();
-            spawnParticles(x, y, 10, colors.shapes);
+            fxCtx.save(); fxCtx.font = '120px Arial'; fxCtx.textAlign = 'center'; fxCtx.textBaseline = 'middle';
+            fxCtx.shadowBlur = 30; fxCtx.shadowColor = colors.shapes; fxCtx.fillText(text, x, y); fxCtx.restore();
+            spawnParticles(x, y, 15, colors.shapes);
         }
 
-        // --- Generic FX Render ---
         function renderFX() {
             for(let i = particles.length-1; i>=0; i--) {
-                const p = particles[i];
-                p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life--;
-                fxCtx.beginPath(); fxCtx.arc(p.x, p.y, Math.max(0, 4 * (p.life / p.maxLife)), 0, Math.PI*2);
-                fxCtx.fillStyle = p.color; fxCtx.fill();
+                const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life--;
+                fxCtx.beginPath(); fxCtx.arc(p.x, p.y, Math.max(0, 5 * (p.life / p.maxLife)), 0, Math.PI*2); fxCtx.fillStyle = p.color; fxCtx.fill();
                 if(p.life <= 0) particles.splice(i, 1);
             }
-            for(let i = ripples.length-1; i>=0; i--) {
-                const r = ripples[i]; r.r += (r.maxR - r.r) * 0.1; r.life -= 0.03;
-                fxCtx.beginPath(); fxCtx.arc(r.x, r.y, r.r, 0, Math.PI*2);
-                fxCtx.strokeStyle = r.color; fxCtx.lineWidth = 2 * r.life;
-                fxCtx.globalAlpha = Math.max(0, r.life); fxCtx.stroke();
-                fxCtx.beginPath(); fxCtx.arc(r.x, r.y, r.r * 0.8, 0, Math.PI*2); fxCtx.stroke();
-                if(r.life <= 0) ripples.splice(i, 1);
-            }
-            fxCtx.globalAlpha = 1.0;
         }
     </script>
 </body>
